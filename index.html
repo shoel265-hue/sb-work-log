@@ -132,7 +132,7 @@
         .login-box button:hover { background-color: #2563eb; }
 
         @media print {
-            @page { size: A4 portrait; margin: 10mm; }
+            @page { size: A4 portrait; margin: 25mm; }
             html, body { height: auto; background-color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             body { padding: 0; display: block; }
             .container { border: none; padding: 0; width: 100%; max-width: 100%; box-shadow: none; }
@@ -144,6 +144,7 @@
             .photo-grid-box { background-color: #fff !important; border: 1px solid #777 !important; margin-top: 15px; }
             .work-log-div { border: none !important; padding: 0 !important; }
             .photo-card { border: 1px solid #777 !important; }
+            .photo-grid-box.no-photo { display: none !important; }
         }
     </style>
 </head>
@@ -762,6 +763,10 @@
         textarea.parentNode.insertBefore(tempDiv, textarea);
         textarea.style.display = "none";
 
+        const photoSec = document.getElementById('photo-section');
+        const hidePhoto = !hasAnyPhoto();
+        if (hidePhoto && photoSec) photoSec.style.display = 'none';
+
         const element = document.getElementById("pdf-container");
         const opt = {
             margin:       10,
@@ -773,6 +778,7 @@
         };
 
         html2pdf().set(opt).from(element).save().then(() => {
+        if (hidePhoto && photoSec) photoSec.style.display = '';
             tempDiv.remove();
             textarea.style.display = "block";
             autoResizeTextarea(textarea);
@@ -964,6 +970,23 @@
         const onLeave = members.filter(m => m.st).length;
         setLinkStatus('✅ 연차 데이터 반영됨 (재직 ' + members.length + '명, 휴가·교육 ' + onLeave + '명)' + (members.length > WORKER_ROWS ? ' · 같은 상태끼리 한 칸에 표시' : ''), '#059669');
     }
+
+    function hasAnyPhoto() {
+        return [1, 2, 3].some(i => {
+            const img = document.getElementById(`img-photo-${i}`);
+            return img && img.getAttribute('src');
+        });
+    }
+
+    // Ctrl+P 인쇄 직전에 사진이 없으면 사진 칸을 인쇄에서 제외
+    window.addEventListener('beforeprint', () => {
+        const sec = document.getElementById('photo-section');
+        if (sec) sec.classList.toggle('no-photo', !hasAnyPhoto());
+    });
+    window.addEventListener('afterprint', () => {
+        const sec = document.getElementById('photo-section');
+        if (sec) sec.classList.remove('no-photo');
+    });
 
     window.onload = function() {
         document.getElementById("work-date").value = getTodayString();
