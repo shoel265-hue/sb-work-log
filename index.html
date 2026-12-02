@@ -132,7 +132,7 @@
         .login-box button:hover { background-color: #2563eb; }
 
         @media print {
-            @page { size: A4 portrait; margin: 25mm; }
+            @page { size: A4 portrait; margin: 25mm 10mm 10mm 10mm; }
             html, body { height: auto; background-color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             body { padding: 0; display: block; }
             .container { border: none; padding: 0; width: 100%; max-width: 100%; box-shadow: none; }
@@ -769,7 +769,7 @@
 
         const element = document.getElementById("pdf-container");
         const opt = {
-            margin:       10,
+            margin:       [25, 10, 10, 10],
             filename:     filename,
             image:        { type: 'jpeg', quality: 0.98 },
             html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
